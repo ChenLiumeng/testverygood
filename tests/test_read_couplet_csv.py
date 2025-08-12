@@ -1,7 +1,11 @@
 import pytest
 import pandas as pd
 import cntext as ct
-from read_couplet_csv import sentiment_analysis, plot_couplet_length
+import sys
+import os
+# Add the parent directory to sys.path to import from scripts
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+from scripts.read_couplet_csv import sentiment_analysis, plot_couplet_length
 from unittest.mock import patch
 
 
@@ -40,7 +44,7 @@ def sentiment_dict():
 class TestSentimentAnalysis:
     """情感分析功能测试类"""
 
-    @patch('read_couplet_csv.ct.sentiment')
+    @patch('scripts.read_couplet_csv.ct.sentiment')
     def test_sentiment_analysis_normal_case(self, mock_sentiment, sample_couplet_data, sentiment_dict):
         """测试正常情况下的情感分析功能
         验证：能够正确识别积极情感词汇并返回合理结果

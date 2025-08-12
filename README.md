@@ -41,12 +41,23 @@ venv\Scripts\activate
 ```
 
 ### 4. 安装依赖
+
+#### 方式一：直接安装（推荐）
 ```bash
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install -e .
+```
 
-# 可选：安装开发环境依赖
-pip install -r dev_requirements.txt
+#### 方式二：安装开发环境依赖
+```bash
+pip install --upgrade pip
+pip install -e ".[dev]"
+```
+
+#### 方式三：安装所有可选依赖
+```bash
+pip install --upgrade pip
+pip install -e ".[all]"
 ```
 
 ## 项目结构
@@ -54,21 +65,27 @@ pip install -r dev_requirements.txt
 ```
 testverygood/
 ├── venv/                          # 虚拟环境
+├── scripts/                       # 主要脚本目录
+│   ├── precipitation_analysis.py  # 降水数据分析脚本
+│   └── read_couplet_csv.py        # 对联数据处理脚本
+├── tests/                         # 测试目录
+│   ├── __init__.py                # 测试包初始化
+│   ├── conftest.py                # pytest 配置和共享fixtures
+│   └── test_read_couplet_csv.py   # 对联处理测试
+├── data/                          # 数据文件目录
+│   ├── precipitation.nc           # 降水数据文件
+│   ├── 中国对联_demo.csv           # 对联示例数据
+│   └── 2013_irr_lands.tif        # 2013年灌溉土地数据
+├── outputs/                       # 输出文件目录
+│   ├── precipitation_analysis.png # 分析结果图表
+│   └── *.png                      # 其他生成的图表
 ├── cntext-main/                   # 中文文本分析工具
 │   ├── cntext/                    # 核心模块
 │   ├── docs/                      # 文档
 │   └── examples/                  # 示例代码
-├── precipitation_analysis.py      # 主要分析脚本
-├── precipitation.nc               # 降水数据文件
-├── read_couplet_csv.py           # 对联数据读取脚本
-├── test_read_couplet_csv.py      # 测试文件
-├── 中国对联_demo.csv               # 对联示例数据
-├── 2013_irr_lands.tif            # 2013年灌溉土地数据
-├── requirements.txt               # 项目依赖
-├── requirements_frozen.txt        # 精确版本依赖
-├── dev_requirements.txt           # 开发环境依赖
-├── activate_env.sh               # 虚拟环境激活脚本
-├── .gitignore                    # Git忽略文件配置
+├── pyproject.toml                 # 项目配置和依赖管理
+├── activate_env.sh                # 虚拟环境激活脚本
+├── .gitignore                     # Git忽略文件配置
 └── README.md                      # 项目说明文档
 ```
 
@@ -79,7 +96,7 @@ testverygood/
 运行主要的降水分析脚本：
 
 ```bash
-python precipitation_analysis.py
+python scripts/precipitation_analysis.py
 ```
 
 该脚本将执行以下分析：
@@ -93,13 +110,52 @@ python precipitation_analysis.py
 ### 对联数据分析
 
 ```bash
-python read_couplet_csv.py
+python scripts/read_couplet_csv.py
 ```
 
 ### 运行测试
 
 ```bash
-python test_read_couplet_csv.py
+# 运行所有测试
+pytest
+
+# 运行特定测试文件
+pytest tests/test_read_couplet_csv.py
+
+# 运行测试并显示覆盖率
+pytest --cov=scripts
+
+# 运行测试并生成HTML覆盖率报告
+pytest --cov=scripts --cov-report=html
+```
+
+## 依赖管理
+
+本项目使用现代的 `pyproject.toml` 来管理依赖和配置：
+
+- **基础依赖**: 运行项目所需的核心包
+- **开发依赖** (`[dev]`): 测试、代码格式化、类型检查工具
+- **文档依赖** (`[docs]`): Sphinx 文档生成工具
+- **Jupyter依赖** (`[jupyter]`): Jupyter notebook 支持
+- **完整依赖** (`[all]`): 包含所有可选依赖
+
+### 常用命令
+```bash
+# 安装基础依赖
+pip install -e .
+
+# 安装开发环境（包含测试工具）
+pip install -e ".[dev]"
+
+# 运行测试
+pytest
+
+# 代码格式化
+black scripts/
+isort scripts/
+
+# 类型检查
+mypy scripts/
 ```
 
 ## 主要功能模块
